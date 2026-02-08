@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Radiant Roots – Valentine's Day Edition</title>
+  <style>
+    body {
+      margin: 0;
+      overflow: hidden;
+      background: radial-gradient(#ffb3d9, #1a0010);
+      font-family: 'Poppins', sans-serif;
+    }
+    canvas {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.158/build/three.module.js';
+import { OrbitControls } from 'https://cdn.jsdelivr.net/npm/three@0.158/examples/jsm/controls/OrbitControls.js';
+
+const scene = new THREE.Scene();
+scene.fog = new THREE.Fog(0xffaacd, 5, 20);
+
+const camera = new THREE.PerspectiveCamera(45, window.innerWidth/window.innerHeight, 0.1, 100);
+camera.position.set(0, 3, 8);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(window.devicePixelRatio);
+renderer.outputEncoding = THREE.sRGBEncoding;
+document.body.appendChild(renderer.domElement);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+
+//
+// 🌸 Lighting (Bioluminescent Feel)
+//
+scene.add(new THREE.AmbientLight(0xff88cc, 0.6));
+
+const pinkLight = new THREE.PointLight(0xff66aa, 2, 30);
+pinkLight.position.set(0, 6, 6);
+scene.add(pinkLight);
+
+const redRim = new THREE.PointLight(0xff3344, 1.5, 20);
+redRim.position.set(-4, 3, -4);
+scene.add(redRim);
+
+//
+// 🧱 Carbon Fiber Brick Wall
+//
+const wallMaterial = new THREE.MeshStandardMaterial({
+  color: 0xff8fcf,
+  metalness: 0.8,
+  roughness: 0.25
+});
+
+const wall = new THREE.Mesh(
+  new THREE.BoxGeometry(20, 10, 0.5),
+  wallMaterial
+);
+wall.position.z = -6;
+scene.add(wall);
+
+//
+// 🧸 Teddy Bear (Simplified Stylized)
+//
+const teddyMaterial = new THREE.MeshPhysicalMaterial({
+  color: 0xffc1dc,
+  roughness: 0.45,
+  transmission: 0.35,
+  thickness: 1.2,
+  clearcoat: 0.4
+});
+
+const body = new THREE.Mesh(
+  new THREE.SphereGeometry(1.4, 64, 64),
+  teddyMaterial
+);
+body.position.y = 1.5;
+scene.add(body);
+
+const head = new THREE.Mesh(
+  new THREE.SphereGeometry(1, 64, 64),
+  teddyMaterial
+);
+head.position.y = 3.3;
+scene.add(head);
+
+//
+// ❤️ Glowing Heart
+//
+const heartMaterial = new THREE.MeshStandardMaterial({
+  color: 0xff3355,
+  emissive: 0xff4466,
+  emissiveIntensity: 2
+});
+
+const heart = new THREE.Mesh(
+  new THREE.SphereGeometry(0.35, 32, 32),
+  heartMaterial
+);
+heart.position.set(0, 1.6, 1.15);
+scene.add(heart);
+
+//
+// 📝 Heart Text
+//
+const canvas = document.createElement('canvas');
+canvas.width = 512;
+canvas.height = 256;
+const ctx = canvas.getContext('2d');
+
+const gradient = ctx.createLinearGradient(0, 0, 512, 0);
+gradient.addColorStop(0, '#ffffff');
+gradient.addColorStop(1, '#ff0033');
+
+ctx.fillStyle = gradient;
+ctx.font = 'bold 36px Poppins';
+ctx.textAlign = 'center';
+ctx.fillText("Radiant Roots,", 256, 90);
+ctx.fillText("Valentine’s Day Edition", 256, 140);
+
+const textTexture = new THREE.CanvasTexture(canvas);
+
+const textPlane = new THREE.Mesh(
+  new THREE.PlaneGeometry(1.6, 0.8),
+  new THREE.MeshBasicMaterial({ map: textTexture, transparent: true })
+);
+textPlane.position.set(0, 1.6, 1.4);
+scene.add(textPlane);
+
+//
+// 🌹 Rose Petals
+//
+const petalMaterial = new THREE.MeshStandardMaterial({
+  color: 0xaa0015,
+  roughness: 0.4
+});
+
+for (let i = 0; i < 40; i++) {
+  const petal = new THREE.Mesh(
+    new THREE.CircleGeometry(0.15, 12),
+    petalMaterial
+  );
+  petal.rotation.x = -Math.PI / 2;
+  petal.position.set(
+    (Math.random() - 0.5) * 4,
+    0.02,
+    (Math.random() - 0.5) * 4
+  );
+  scene.add(petal);
+}
+
+//
+// 🌫️ Swirling Smoke
+//
+const smokeMaterial = new THREE.MeshBasicMaterial({
+  color: 0xff8899,
+  transparent: true,
+  opacity: 0.15
+});
+
+const smokeParticles = [];
+for (let i = 0; i < 10; i++) {
+  const smoke = new THREE.Mesh(
+    new THREE.PlaneGeometry(3, 3),
+    smokeMaterial
+  );
+  smoke.position.set(
+    (Math.random() - 0.5) * 2,
+    2 + Math.random(),
+    (Math.random() - 0.5) * 2
+  );
+  scene.add(smoke);
+  smokeParticles.push(smoke);
+}
+
+//
+// 🔄 Animation Loop
+//
+function animate() {
+  requestAnimationFrame(animate);
+
+  heart.scale.setScalar(1 + Math.sin(Date.now() * 0.005) * 0.05);
+
+  smokeParticles.forEach((s, i) => {
+    s.rotation.z += 0.001 + i * 0.0003;
+    s.position.y += Math.sin(Date.now() * 0.001 + i) * 0.0005;
+  });
+
+  controls.update();
+  renderer.render(scene, camera);
+}
+animate();
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+</script>
+
+</body>
+</html>
